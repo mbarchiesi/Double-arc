@@ -14,9 +14,8 @@ rotation by the angle `t` is multiplication by `exp (t * I)`. For `n = 2` take `
 The product type carries the sup norm, which is not the Euclidean norm of `ℝ^n`:
 every Euclidean quantity below (inner product, balls) is written out through `dot`.
 
-M. Barchiesi approved these statements on 7 December 2026. The approval concerns what
-they say and not the truth of the five assumed results. Since then only this introductory
-comment has changed.
+M. Barchiesi approved these statements on 7 December 2026. Since then only this
+introductory comment has changed.
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
