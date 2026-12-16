@@ -137,8 +137,8 @@ The Lean code was written by AI agents.
 
 Marco Barchiesi approved the choices made in `Statements.lean`, the five
 hypotheses among them. That approval concerns what the statements say and not
-the truth of the hypotheses. No person has checked the final audit. The
-correctness of the deduction is checked by the Lean kernel.
+the truth of the hypotheses. The correctness of the deduction is checked by the
+Lean kernel.
 
 ## License and attribution
 
