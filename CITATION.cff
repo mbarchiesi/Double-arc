@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite the paper."
+title: "Double-arc rearrangement and the symmetric isoperimetric problem in Gauss space: Lean formalization of Theorem 3"
+type: software
+authors:
+  - family-names: Barchiesi
+    given-names: Marco
+license: Apache-2.0
+repository-code: "https://github.com/mbarchiesi/Double-arc"
+keywords:
+  - Lean
+  - Mathlib
+  - formal verification
+  - Gaussian perimeter
+  - symmetric isoperimetric problem
+  - rearrangement
+preferred-citation:
+  type: unpublished
+  title: "Double-arc rearrangement and the symmetric isoperimetric problem in Gauss space"
+  authors:
+    - family-names: Barchiesi
+      given-names: Marco
+    - family-names: Cagnetti
+      given-names: Filippo
+    - family-names: Julin
+      given-names: Vesa
+  year: 2026
+  url: "https://cvgmt.sns.it/paper/7977/"
+  notes: "Preprint"

@@ -1,0 +1,533 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb}
+\usepackage[hmargin=26mm,top=22mm,bottom=23mm,headheight=14pt,headsep=9mm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Formal verification. Supplement to Double-arc rearrangement and the symmetric isoperimetric problem in Gauss space},
+  pdfauthor={Marco Barchiesi},
+  pdfsubject={Lean formalization of the rigidity theorem for the double-arc rearrangement, from five stated hypotheses},
+  pdfdisplaydoctitle=true,bookmarksopen=true
+}
+\urlstyle{tt}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\topic}[1]{\par\addvspace{.55\baselineskip}\noindent\textbf{#1.}\enspace\ignorespaces}
+\newcommand{\inputhead}[2]{\par\addvspace{.65\baselineskip}\noindent
+  \textbf{#1.}\enspace{\small\texttt{#2}}\par\nobreak\noindent\ignorespaces}
+\newcommand{\Q}{\R^2_+\times\R^{n-2}}
+\DeclareMathOperator{\diver}{div}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape M. Barchiesi}
+\fancyhead[R]{\small\itshape Formal verification}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries Formal verification\par}
+  \vspace{.55em}
+  {\large Supplement to \emph{Double-arc rearrangement and the symmetric\\
+    isoperimetric problem in Gauss space}\par}
+  \vspace{.65em}
+  Marco Barchiesi
+\end{center}
+\vspace{.35em}
+
+\noindent The accompanying Lean~4 development proves Theorem~3 (Rigidity)
+from five hypotheses: Theorem~1, Theorem~2, Lemma~8, Proposition~6, and
+the dichotomy for the rotational Jacobi field that Step~2 of the proof of
+Theorem~3 obtains from equation~(5.3) and the strong minimum principle.
+The five hypotheses are stated in Section~\ref{sec:input} of this
+supplement. None of them is proved in Lean. The numbering of the paper's
+results and equations follows the version of the
+preprint~\cite{paper} dated 9~October 2026.
+
+\section{The statements}\label{sec:statements}
+The definitions, the five hypotheses, the three assertions of Theorem~3
+and the proposition \texttt{MainGoal} are in
+\path{DoubleArcRigidity/Statements.lean}. The theorem \texttt{main\_goal},
+which proves \texttt{MainGoal}, is in \path{DoubleArcRigidity/Main.lean}.
+
+\topic{Space and measure}
+The space $\R^n=\R^2\times\R^{n-2}$ is $\C\times\R^k$ with $n=k+2$ and
+$k\ge0$, so that $n=2$ is included. A point is $z=(x,y)$ with
+$x=x_1+ix_2$. Thus $e_1=(1,0)$, $e_2=(i,0)$, the point $(r\omega_\theta,y)$ is
+$(re^{i\theta},y)$, and
+\[
+  R_t(x,y)=(e^{it}x,y),\qquad R=R_{-\pi/2},\qquad \Pi(x,y)=(|x|,y),\qquad
+  X(x,y)=(ix,0) .
+\]
+For $x\ne0$ one has $X(x,y)=|x|\,(x_\parallel,0)$.
+The measure $\gamma$ is the product of $n$ standard one-dimensional
+Gaussian measures. Lean's norm on $\C\times\R^k$ is the maximum of $|x|$
+and of the $|y_j|$, which is not the Euclidean norm when $k\ge1$. The Euclidean inner product
+$z\cdot w$ is therefore written out by its formula, and the Euclidean
+balls and the constraint $|\varphi|\le1$ are expressed through it.
+
+\topic{Perimeter and minimizers}
+The Gaussian perimeter is
+\[
+  P_\gamma(E)=\sqrt{2\pi}\,\sup\Bigl\{\int_E(\diver\varphi-\varphi\cdot z)\dd\gamma:\
+  \varphi\in C^1_c(\R^n;\R^n),\ \varphi\cdot\varphi\le1\Bigr\}\in[0,\infty] .
+\]
+The reduced boundary and the measure $\mathcal H^{n-1}_\gamma$ do not
+occur in the statements. A set $E$ is \emph{$n$-symmetric} if
+$z\in E\Leftrightarrow A_jz\in E$ for every point $z$ and each of the $n$
+coordinate reflections $A_j$. A \emph{minimizer} is a Borel $n$-symmetric
+set $E$ with $P_\gamma(E)<\infty$ such that $P_\gamma(E)\le P_\gamma(W)$
+for every Borel $n$-symmetric set $W$ with $\gamma(W)=\gamma(E)$. The
+values $\gamma(E)\in\{0,1\}$ are not excluded.
+
+\topic{Precise representative}
+The set $E^{(1)}$ consists of the points $z$ such that
+$|E\cap B_r(z)|/|B_r(z)|\to1$ as $r\to0^+$, with Euclidean balls. The
+words ``identified with its precise representative'' are the hypothesis
+$E=E^{(1)}$.
+
+\topic{The rearrangement}
+The function $\beta_\mu$ is defined by formula~(5.1),
+\[
+  \beta_\mu(r,y)=\tfrac14\,\bigl|\{\theta\in[0,2\pi):(re^{i\theta},y)\in E\}\bigr| ,
+\]
+so that the function $\mu$ of~(1.1) and~(1.2) does not occur in the
+statements. The Lean formula has a value for every real $r$; the
+statements use it only for $r>0$. Then, as in~(1.3) and in the statement
+of Theorem~3,
+\[
+  F_\mu=\Bigl\{(x,y):\ x\ne0,\ \arccos\frac{|x_1|}{|x|}<\beta_\mu(|x|,y)\Bigr\},
+  \qquad F=F_\mu^{(1)},
+\]
+and
+$\Omega_\mu=\{(r,y)\in\R\times\R^{n-2}:\ r>0,\ 0<\beta_\mu(r,y)<\pi/2\}$,
+as in~(1.6).
+
+\topic{Normals}
+A \emph{defining function} of $E$ on an open set $U$ is a function
+$f:\R^n\to\R$, of class $C^1$ on $U$ with $\nabla f\ne0$ on $U$, such that
+$E\cap U=\{q\in U:f(q)<0\}$ and $\partial E\cap U=\{q\in U:f(q)=0\}$. The
+values of $f$ outside $U$ play no role. On $\partial E\cap U$ the exterior normal is
+$\nu^E=\nabla f/|\nabla f|$, and $\nu^E(p)\cdot v$ has the sign of
+$\nabla f(p)\cdot v$. Since $X(p)=|x|\,(x_\parallel,0)$, the condition
+$\nu^E_{x\parallel}(p)\ne0$ at a point $p=(x,y)$ with $x\ne0$ is
+$\nabla f(p)\cdot X(p)\ne0$.
+
+\topic{Theorem 3}
+Let $k\ge0$ and let $E\subset\C\times\R^k$ be a minimizer with
+$E=E^{(1)}$, and let $\R^2_+=\{x:\ x_1>0,\ x_2>0\}$. The statement is
+split into three assertions.
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item[(a)] The set $\Omega_\mu$ is open and preconnected, that is,
+  connected or empty.
+\item[(b)] $E=F$ or $E=R(F)$.
+\item[(c)] Exactly one of the following holds.
+  \begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \item[(i)] $R_tE=E$ for every $t\in\R$, and $\Omega_\mu=\emptyset$.
+  \item[(ii)] $\Omega_\mu\ne\emptyset$,
+    $\Pi\bigl(\partial E\cap(\Q)\bigr)=\Omega_\mu$, and every
+    $p\in\partial E\cap(\Q)$ has a neighbourhood $U$ and a defining
+    function $f$ of $E$ on $U$ with $\nabla f(p)\cdot X(p)\ne0$.
+  \end{itemize}
+\end{itemize}
+In~(ii) the regularity of $\partial E$ at $p$, with $E$ on one side, is
+part of the assertion. ``Exactly one'' is the formula
+$(\mathrm i\wedge\neg\mathrm{ii})\vee(\mathrm{ii}\wedge\neg\mathrm i)$.
+
+\section{The hypotheses}\label{sec:input}
+Each hypothesis is a statement about every $k\ge0$ and every set of the
+kind described. It is a premise of the final theorem and is not proved in
+Lean. Derivatives of a defining function are written as
+$\nabla f(p)\cdot v$.
+
+\inputhead{Theorem 1}{Assumed\_Theorem\_1}
+Let $E$ be a Borel $n$-symmetric set with $P_\gamma(E)<\infty$. Then
+$F_\mu$ is Borel and $P_\gamma(F_\mu)\le P_\gamma(E)$. If
+$P_\gamma(F_\mu)=P_\gamma(E)$, then for almost every
+$(r,y)\in(0,\infty)\times\R^{n-2}$ one of the following holds:
+\[
+  (re^{i\theta},y)\in E\iff\arccos|\cos\theta|<\beta_\mu(r,y)
+  \quad\text{for a.e. }\theta\in\R,
+\]
+or the same with $\arccos|\sin\theta|$ in place of
+$\arccos|\cos\theta|$. Here $\arccos|\cos\theta|$ is the angular distance
+of $\theta$ from $\{0,\pi\}$ and $\arccos|\sin\theta|$ its distance from
+$\{\pi/2,3\pi/2\}$, so that the fibre is, up to a null set of angles, the
+double arc of half-width $\beta_\mu(r,y)$ centred at $\pm re_1$ or at
+$\pm re_2$. This is Theorem~1 for $B=(0,\infty)\times\R^{n-2}$ in~(1.5),
+written with $P_\gamma(\cdot)$ in place of
+$P_\gamma(\cdot\,;\{x\ne0\})$. For a set of finite Gaussian perimeter the
+two are equal, because the perimeter measure is $\mathcal H^{n-1}_\gamma$
+on the reduced boundary and $\{x=0\}$ has dimension $n-2$. The assertion
+that $F_\mu$ is Borel is added. The proof does not use it: Lean proves
+that $F_\mu$ is Borel for every Borel set $E$. The assertion
+$\mu\in BV_{\mathrm{loc}}$ and conclusion~(ii) of Theorem~1 are left out,
+since Section~5 does not use them.
+
+\inputhead{Theorem 2}{Assumed\_Theorem\_2}
+Let $E$ be a minimizer with $E=E^{(1)}$. Then $E$ is open, and every
+$p\in\partial E$ with $p\ne0$ has an open neighbourhood $U$ and a real
+analytic function $f$ on $U$ with $\nabla f\ne0$ on $U$ and
+$\partial E\cap U=\{f=0\}$. The hypothesis does not say on which side of
+$\{f=0\}$ the set $E$ lies.
+
+\inputhead{Lemma 8}{Assumed\_Lemma\_8}
+Let $E$ be a minimizer with $E=E^{(1)}$ and let $i\in\{1,2\}$. Then one of
+the following holds: $E+te_i=E$ for every $t\in\R$; or every
+$p\in\partial E$ with $x_i>0$ has a defining function $f$ of $E$ near $p$
+with $\nabla f(p)\cdot e_i>0$; or every such $p$ has one with
+$\nabla f(p)\cdot e_i<0$. Only the two directions used in Section~5 are
+included. The set $M_i^+=\partial^*E\cap\{x_i>0\}$ of the paper is
+replaced by $\partial E\cap\{x_i>0\}$, so the second and third
+alternatives contain the regularity of these points, which in the paper
+is Theorem~2. In the first alternative the cylinder is expressed by
+invariance under translations, and $\nu_i\equiv0$ is not stated. The
+three alternatives are not exclusive.
+
+\inputhead{Proposition 6}{Assumed\_Proposition\_6}
+Let $E$ be a minimizer with $E=E^{(1)}$. Then $\partial E\setminus\{0\}$
+is preconnected, or there are $a>0$ and a coordinate $z_j$ of
+$z=(x_1,x_2,y)$ such that $E=\{|z_j|<a\}$ or $E=\{|z_j|>a\}$. The set
+$\partial E\setminus\{0\}$ stands for $\partial^*E$. The two sets are
+equal: by Theorem~2 they differ at most by the origin, and the origin is
+not a point of $\partial^*E$, since by $n$-symmetry the normal there
+would be orthogonal to every $e_j$. The empty set counts as preconnected,
+which covers $E=\emptyset$ and $E=\R^n$. The complement of a slab is
+represented by the open set $\{|z_j|>a\}$, its precise representative.
+
+\inputhead{Jacobi-field dichotomy}{Assumed\_Jacobi\_dichotomy}
+Let $A$ be a minimizer with $A=A^{(1)}$, and let
+$M^+_A=\partial A\cap(\Q)$. Assume that $M^+_A$ is preconnected and that
+$\nabla f(p)\cdot X(p)\ge0$ for every $p\in M^+_A$ and every defining
+function $f$ of $A$ near $p$. Then $\nabla f(p)\cdot X(p)=0$ for all such
+$p$ and $f$, or $\nabla f(p)\cdot X(p)>0$ for all such $p$ and $f$. This
+is not a displayed result of the paper. It is the part of Step~2 that
+derives the Jacobi equation~(5.3) for $u=X\cdot\nu$ and applies the
+strong minimum principle on the connected set $M^+$. The paper carries
+it out for $F$, in the case in which $\partial^*F$ is connected; the
+hypothesis is stated for an arbitrary minimizer, and the two facts that
+the paper proves first in that case, the connectedness of $M^+$ and
+$u\ge0$, are its assumptions. The set $M^+_A$ contains points with
+$y_j=0$, where the equation $H-z\cdot\nu=\lambda$ of~(4.8), stated in
+the paper away from the coordinate hyperplanes, holds by continuity. Mathlib contains neither the mean curvature
+of a hypersurface nor a strong maximum principle for elliptic operators.
+
+\section{From the hypotheses to Theorem 3}\label{sec:main}
+\topic{The set $F$}
+For a Borel set $E$, Lean proves that $E^{(1)}$ is Borel, that
+$|E^{(1)}\triangle E|=0$, by the differentiation theorem for Besicovitch
+coverings in Mathlib, and that $(E^{(1)})^{(1)}=E^{(1)}$. The coordinate
+reflections and the rotations $R_t$ commute with $E\mapsto E^{(1)}$.
+A computation of the angular measure gives
+$\beta_{F_\mu}(r,y)=\beta_\mu(r,y)$ for every $r>0$ and every $y$; polar
+coordinates in the plane of $x$ and Tonelli's theorem then give
+$\gamma(F_\mu)=\gamma(E)$. With the inequality of Theorem~1 and the
+minimality of $E$ it follows that $P_\gamma(F_\mu)=P_\gamma(E)$, that $F$
+is a minimizer with $F=F^{(1)}$, and that $|F\triangle F_\mu|=0$.
+Theorem~2, Lemma~8 and Proposition~6 therefore apply to $F$ as well as to
+$E$, and so does the fifth hypothesis once its two premises are proved
+for $F$. The equality case of Theorem~1, applied to $E$, gives the almost
+everywhere structure of the fibres of $E$. For $F$ the same structure,
+with the arcs centred at $\pm re_1$, follows from $|F\triangle F_\mu|=0$.
+The paper derives the structure of the fibres from equality in~(1.5) for
+every Borel set $B$; Lean uses only $B=(0,\infty)\times\R^{n-2}$.
+
+\topic{Regular points}
+Let $A$ be a minimizer with $A=A^{(1)}$. From Theorem~2 and $A=A^{(1)}$
+Lean derives that every point of $\partial A\setminus\{0\}$ has an
+analytic defining function, so that $A$ lies on one side of its boundary
+there, and that $|\partial A|=0$. Two defining functions at the same
+point have gradients that differ by a positive factor. If a curve $c$
+with $c(0)=p\in\partial A$ is differentiable at $t=0$ and
+$\nabla f(p)\cdot c'(0)>0$, then $c(t)\notin\overline A$ for small $t>0$
+and $c(t)\in A$ for small $t<0$. If $c(q,t)$ is a jointly continuous flow of a continuous
+vector field $Y$, with $c(q,0)=q$, and $\nabla f(p)\cdot Y(p)>0$, then
+the same holds for the curves $t\mapsto c(q,t)$, with a common range of
+$t$ for all boundary points $q$ near $p$.
+Linear isometries carry defining functions to defining functions, and at
+a boundary point on the hyperplane $\{z_j=0\}$ the derivative of a
+defining function along $e_j$ vanishes. Two facts that the paper does not
+state are proved here: the origin has no defining function when it lies
+on the boundary of an $n$-symmetric set, and an open set $A=A^{(1)}$ with
+$\partial A\subset\{0\}$ is $\emptyset$ or $\R^n$. The first of the two
+is not used in the proof of Theorem~3. It corresponds to the fact, used
+in Section~\ref{sec:input}, that the origin is not a point of
+$\partial^*E$.
+
+\topic{Lemma 9}
+From Theorems~1 and~2 and Lemma~8, Lean proves both assertions of
+Lemma~9 for $E$ and for $F$: for every $r>0$ and $y$ the quadrant section
+$\{\theta\in[0,\pi/2]:(re^{i\theta},y)\in A\}$ is an interval, and if it
+is nonempty it contains $0$ or $\pi/2$. The first assertion needs only
+Theorems~1 and~2, and its proof follows the paper. In the proof of the
+second, the monotonicity of the set along the coordinate lines is
+obtained by another route (Section~\ref{sec:scope}); the rest follows the
+paper.
+
+\topic{Step 1}
+Lean proves~(5.2) in the form $\beta_F(r,y)=\beta_\mu(r,y)$ for every
+$r>0$ and every $y$, where $\beta_F$ is computed from $F$; hence
+$\Omega_\mu$ is the same set whether computed from $E$ or from $F$. The
+proof uses Theorems~1 and~2 and Lemma~8. It follows the paper, with two
+differences. If $E$ is invariant under the translations along $e_1$ and
+$e_2$, then $F=E$. The paper settles this case for the whole proof before
+Step~1; Lean separates it in this step only, and Steps~2 to~4 below do
+not distinguish it. Otherwise the circle $C_{r,y}$ meets $\partial E$ in
+a finite set or is contained in it, by the identity theorem for analytic
+functions of one variable. In the first case $\beta_\mu$ is continuous at
+$(r,y)$ by dominated convergence, and the quadrant section of $F$ at
+$(r,y)$ is $(0,\beta_\mu(r,y))$ up to the angles $0$, $\beta_\mu(r,y)$
+and $\pi/2$. In the second case the radial derivative of the defining
+functions has a strict sign along the circle, by Lemma~8 and the
+reflections, and the neighbouring circles lie in $E$ on one side and
+outside $\overline E$ on the other. From this the paper deduces
+$C_{r,y}\subset\partial F$, using the circles on both sides. Lean uses
+only the circles outside $\overline E$: they do not meet $F$, and since
+$F$ is open no point of $C_{r,y}$ belongs to $F$.
+
+\topic{Step 2}
+By Proposition~6 for $F$, either $F$ is one of the sets $\{|z_j|<a\}$,
+$\{|z_j|>a\}$, or $\partial F\setminus\{0\}$ is preconnected. In the
+first case Lean computes $\Omega_\mu$ and verifies the conclusions for
+each of the six families: alternative~(ii) with
+$\Omega_\mu=(a,\infty)\times\R^{n-2}$ for the four with $j\in\{1,2\}$, and
+alternative~(i) for $j\ge3$. In the second case, if
+$\partial F\setminus\{0\}$ is empty then $F$ is $\emptyset$ or $\R^n$ and
+alternative~(i) holds. If it is not empty,
+$M^+=\partial F\cap(\Q)$ is nonempty and preconnected. Here Lean uses
+the folding map of the paper; in place of the manifold with corners it
+proves that every point of $\partial F\setminus\{0\}$ in the closed
+quadrant has arbitrarily small neighbourhoods $V$ such that $V\cap M^+$
+is nonempty and connected. The sign $u\ge0$ on $M^+$ is proved by another
+route than the paper's (Section~\ref{sec:scope}). The dichotomy
+$u\equiv0$ or $u>0$ on $M^+$ is then the fifth hypothesis, applied
+to~$F$.
+
+\topic{Step 3}
+If $u\equiv0$ on $M^+$, Lean proves $R_tF=F$ for every $t$, again by
+another route than the paper's, and then $\Omega_\mu=\emptyset$. If $u>0$
+on $M^+$, it proves the identity~(5.4), $\Pi(M^+)=\Omega_\mu$. The
+inclusion $\Pi(M^+)\subset\Omega_\mu$ is the transversality argument of
+the paper. For the converse, given $(r,y)\in\Omega_\mu$, the quadrant
+section of $F$ contains an endpoint by Lemma~9 and omits some interior
+angle; the arc between them meets $\partial F$ in the open quadrant. The
+set $\Omega_\mu$ is preconnected as the image of $M^+$. Its openness is
+not obtained from a local diffeomorphism: near $p\in M^+$ the fibre
+through $p$ has a point of $F$ just below $p$ and a point outside
+$\overline F$ just above, both persist for nearby $(r,y)$, and the arc
+between them meets $\partial F$. From Theorem~2, Proposition~6 and the fifth hypothesis, the whole
+case analysis of Steps~2
+and~3 is proved for any minimizer $A=A^{(1)}$ that has the almost
+everywhere fibre structure of Theorem~1, the alternatives of Lemma~8 and
+$X\cdot\nu^A\ge0$ on $\partial A\cap(\Q)$, and is then applied to
+$A=F$.
+
+\topic{Step 4}
+As in the paper, for $(r,y)\in\Omega_\mu$ exactly one of the axis points
+$(r,0,y)$, $(0,r,y)$ belongs to $E$, and by the connectedness of
+$\Omega_\mu$ the same one for all $(r,y)\in\Omega_\mu$. Lean then proves:
+if the axis point in $E$ is $(r,0,y)$ for every $(r,y)\in\Omega_\mu$,
+then $E=F$; if it is $(0,r,y)$ for every $(r,y)\in\Omega_\mu$, then
+$E=R(F)$. The paper states this without proof. On $\Omega_\mu$ the quadrant section of $E$ is
+an interval, relatively open in $[0,\pi/2]$, of length $\beta_\mu$,
+containing one endpoint, hence it is $[0,\beta_\mu)$ or
+$(\pi/2-\beta_\mu,\pi/2]$, the section of $F_\mu$ or of $R(F_\mu)$. Off
+$\Omega_\mu$ the fibres of $E$ and of $F_\mu$ are both null or both of
+full measure. So $|E\triangle F_\mu|=0$ or $|E\triangle R(F_\mu)|=0$, and
+passing to the precise representatives gives the claim. The paper
+restricts Step~4 to the case $\Omega_\mu\ne\emptyset$ and states $E=F$
+for $\Omega_\mu=\emptyset$ at the end of Step~3. Lean does not separate
+the two cases: when $\Omega_\mu$ is empty the condition on the axis
+points is void, and the same argument gives $E=F$.
+
+\topic{The alternatives for $E$}
+The paper proves alternatives~(i) and~(ii) for $F$. Lean transfers them
+to $R(F)$. Since $F$ is $n$-symmetric, $R(F)=S(F)$ for the map
+$S(x_1,x_2,y)=(x_2,x_1,y)$. This map preserves the open quadrant,
+satisfies $\Pi\circ S=\Pi$ and $X\circ S=-S\circ X$, and carries defining
+functions of $F$ to defining functions of $S(F)$; moreover
+$\Omega_\mu$ is the same for $R(F)$ and for $F$. The two alternatives
+exclude each other because one contains $\Omega_\mu=\emptyset$ and the
+other $\Omega_\mu\ne\emptyset$.
+
+\section{Scope and verification}\label{sec:scope}
+The five statements of Section~\ref{sec:input} remain hypotheses. In
+particular the development contains no proof of the perimeter inequality
+and its equality case, of the regularity theorem, of Lemma~8, of
+Proposition~6, of the Jacobi equation~(5.3) or of the minimum principle.
+Besides Theorem~3, the development proves Lemma~9, from Theorems~1
+and~2 and Lemma~8. It proves no other numbered result of the paper:
+neither those of Sections~2 to~4, nor Corollary~2, nor those of the
+appendices. Three identifications between the objects of the paper and
+those of the statements are not proved in Lean either; they belong to
+the comparison made in Sections~\ref{sec:statements}
+and~\ref{sec:input}. They are formula~(5.1) for the function $\beta_\mu$
+of~(1.1) and~(1.2), the equality
+$\partial E\setminus\{0\}=\partial^*E$, and the formula
+$\nu^E=\nabla f/|\nabla f|$ for the normal. In particular Lean has no
+function $u=X\cdot\nu^F$: it works with the sign of $\nabla f\cdot X$,
+which is the same for all defining functions $f$ at a point.
+
+\topic{Differences from the manuscript}
+The statements are written with the following conventions. Sets are
+Borel and $n$-symmetric at every point, as in the manuscript. Unlike the
+manuscript, regular boundary points are described by defining functions,
+with no reduced boundary, and the function $\beta_\mu$ is defined
+by~(5.1). The set $\Omega_\mu$ is a subset of
+$\R\times\R^{n-2}$ with $r>0$ in its definition, and ``connected
+(possibly empty)'' is preconnectedness.
+
+Three proofs follow another route than the manuscript's. Each replaces a
+use of De~Giorgi's structure theorem~(2.7), or of the slicing of $BV$
+functions, by an argument along lines or circles that uses the regularity of the
+boundary away from the origin: $C^1$ regularity in the first two,
+analyticity in the third. The smaller differences in Steps~1, 3 and~4
+are described in Section~\ref{sec:main}.
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item \emph{Lemma~9, endpoint assertion.} The paper uses the sign of the
+  measure $D_i\chi_E$ and one-dimensional slicing. Lean works on the line
+  $t\mapsto q+te_i$. In the second alternative of Lemma~8 every boundary
+  point with $x_i>0$ is a transversal exit from $E$ in the direction
+  $e_i$, so that on the half-line $\{x_i>0\}$ a point outside $E$ cannot
+  be followed by a point of $E$. Hence if $q\in E$ and $q'$ differs from
+  $q$ only in the coordinate $x_i$, with $|q'_i|\le|q_i|$, then
+  $q'\in E$. The third alternative gives the same with
+  $|q'_i|\ge|q_i|$. The side $x_i<0$ follows by reflection, and in the
+  second alternative the value $q'_i=0$ follows from $E=E^{(1)}$. These
+  monotonicity properties take the place of the slicing; the rest of the
+  proof of the endpoint assertion is the paper's.
+\item \emph{Step 2, the sign of $u$.} The paper shows
+  $X\cdot D\chi_F\le0$ as a measure and uses
+  $X\cdot D\chi_F=-u\,\mathcal H^{n-1}\llcorner M$. Lean first proves a
+  pointwise monotonicity: if $(re^{i\theta},y)\in F$ and
+  $0<\theta'<\theta<\pi/2$, then $(re^{i\theta'},y)\in F$. Indeed the
+  rotation by $\theta'-\theta$ preserves Lebesgue measure and, for small
+  $\rho$, maps $F_\mu\cap B_\rho(re^{i\theta},y)$ into
+  $F_\mu\cap B_\rho(re^{i\theta'},y)$, so that density one passes from the
+  first point to the second. If $u(p)<0$ at some $p\in M^+$, the circle
+  through $p$ would cross $\partial F$ at $p$ from outside
+  $\overline F$ into $F$ for increasing $\theta$, against the
+  monotonicity.
+\item \emph{Step 3, the case $u\equiv0$.} The paper shows
+  $X\cdot D\chi_F=0$ and differentiates
+  $t\mapsto\int\chi_F\,\varphi\circ R_t$. Lean first obtains $u=0$ on all
+  of $\partial F\setminus\{0\}$, by the reflections and, on
+  $\{x_1x_2=0\}$, because there $X$ is a multiple of $e_1$ or $e_2$ and
+  the corresponding derivative of a defining function vanishes. Let
+  $q=(x,y)\in F$. If $x=0$ then $R_tq=q$ for every $t$. If $x\ne0$, Lean
+  shows that the set $T$ of the times $t$ with $R_tq\in F$ is open and
+  closed. If $b$ is a limit of points of $T$ and $b\notin T$, then
+  $R_bq\in\partial F\setminus\{0\}$; let $f$ be an analytic defining
+  function at $R_bq$, which exists by Theorem~2. The function
+  $g=\nabla f\cdot X$ is of class $C^1$ and vanishes on $\{f=0\}$, and
+  $\nabla f(R_bq)\ne0$; hence $|g|\le C|f|$ near $R_bq$. For a defining
+  function that is only of class $C^1$ this estimate can fail. Then
+  $h(t)=f(R_tq)$ satisfies $|h'|\le C|h|$ near $b$ and $h(b)=0$.
+  Gronwall's inequality gives $h=0$ near $b$, while $h<0$ at the points
+  of $T$ near $b$.
+\end{itemize}
+
+Lean supplies arguments at three places where the manuscript gives
+none: the last sentence of the proof, ``In the first case $E=F$, while in
+the second case $E=R(F)$''; the passage of alternatives~(i) and~(ii) from
+$F$ to $E$ when $E=R(F)$; and the case in which
+$\partial F\setminus\{0\}$ is empty. In the last sentence of the proof,
+$E=F$ is the case in which the axis points $(r,0,y)$ with
+$(r,y)\in\Omega_\mu$ belong to~$E$, that is, the case
+$\Omega^2_\mu\cap\Omega_\mu=\emptyset$. Lean also proves that the origin
+is not a regular boundary point of an $n$-symmetric set; this fact is
+not used in the proof of Theorem~3.
+
+Lean proves more than the manuscript needs at two places. The first
+assertion of Lemma~9 is proved for every open set $A$ that has the fibre
+structure of Theorem~1 and whose boundary points are limits of points
+outside $\overline A$; the second for every open $n$-symmetric set
+$A=A^{(1)}$ that has that fibre structure and the alternatives of
+Lemma~8. The case analysis of Steps~2 and~3 is proved for the minimizers
+described in Section~\ref{sec:main}. In the slab cases all four sets $\{|x_i|<a\}$, $\{|x_i|>a\}$ with
+$i\in\{1,2\}$ are treated.
+
+\topic{Checking the development}
+Lean~4 and Mathlib are pinned to \texttt{v4.37.0-rc1}. The sources are in
+the folder \path{lean} of the repository
+\url{https://github.com/mbarchiesi/Double-arc}. Run the
+following commands from that folder to build the library,
+display the main statement, the assertions of Theorem~3 and the five
+hypotheses, and inspect the axioms.
+\begin{verbatim}
+lake exe cache get
+lake build
+lake env lean --stdin <<LEAN
+import DoubleArcRigidity
+open DoubleArc
+#print MainGoal
+#print Theorem_3_Omega
+#print Theorem_3_equality
+#print Theorem_3_alternatives
+#print AlternativeI
+#print AlternativeII
+#print Assumed_Theorem_1
+#print Assumed_Theorem_2
+#print Assumed_Lemma_8
+#print Assumed_Proposition_6
+#print Assumed_Jacobi_dichotomy
+#print axioms main_goal
+LEAN
+\end{verbatim}
+The theorem \path{main_goal} states that the five hypotheses imply the
+three assertions of Section~\ref{sec:statements}. Its axiom report lists
+only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The development consists of 139~public theorems and 230~private lemmas.
+The proof of \path{main_goal} uses 128 of the public theorems, and the
+same axiom report was obtained for each of the~139. The sources contain
+no \texttt{sorry}. The following loop replays
+the modules in the kernel one at a time, outside the elaborator; it prints
+nothing when every module passes.
+\begin{verbatim}
+for f in DoubleArcRigidity/*.lean; do
+  lake env leanchecker "DoubleArcRigidity.$(basename "$f" .lean)" \
+    || echo "failed: $f"
+done
+\end{verbatim}
+
+\topic{Formalization credits}
+Claude Fable~5.2 formulated the statements, decomposed the proof into
+139~statements and checked each proved file against its statement.
+GPT-6.2~Astra compared the decomposition with the manuscript. Claude~Opus
+wrote the Lean proofs. Gemini~4~Neon translated the statements back into
+mathematical language without access to the manuscript and searched for
+counterexamples to the five hypotheses as written in Lean. The kernel
+verifies the formal deductions. The author approved the eighteen choices
+made in the statements file, the five hypotheses among them, on
+7~December~2026; that approval concerns what the statements say and not
+the truth of the hypotheses. Sections~\ref{sec:main}
+and~\ref{sec:scope} of this supplement were written by Claude Fable~5.2
+from the Lean sources. GPT-6.2~Astra then audited the finished
+development and this supplement against the manuscript, in three separate
+readings: the definitions and the statement of Theorem~3; the five
+hypotheses; Sections~\ref{sec:main} and~\ref{sec:scope}. It found no
+error in the Lean statements. It found one error and several inaccuracies
+in this supplement, which are corrected here. No person has checked that
+audit.
+
+\begingroup\small
+\begin{thebibliography}{1}
+\setlength{\itemsep}{2pt}
+\bibitem{paper}
+M.~Barchiesi, F.~Cagnetti and V.~Julin.
+Double-arc rearrangement and the symmetric isoperimetric problem in Gauss
+space.
+Preprint, 2026. \url{https://cvgmt.sns.it/paper/7977/}.
+\end{thebibliography}
+\endgroup
+\end{document}
